@@ -1,4 +1,5 @@
 import { escapeHtml, truncate, imageUrl } from '../../utils/helpers.js';
+import { sanitizeHtml } from '../../../../utils/validators.js';
 import { rewriteContentMediaUrls, addLazyLoadingToImages } from '../../../../lib/media-paths.js';
 import { DEFAULT_PLACEHOLDER_IMAGE_URL } from '../../../../lib/media-defaults.js';
 import { icon } from '../../../../lib/icons.js';
@@ -97,7 +98,7 @@ ${navbar({ activePage: null })}
       </div>
       <h3>${title}</h3>
       <hr class="blogpost__title-divider" />
-      ${addLazyLoadingToImages(rewriteContentMediaUrls(post.post || ''))}
+      ${addLazyLoadingToImages(rewriteContentMediaUrls(sanitizeHtml(post.post || '')))}
       ${postComments({
         slug: post.slug,
         comments,
