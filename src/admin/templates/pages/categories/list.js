@@ -3,6 +3,12 @@
 
 import { DeleteModal } from '../../components/delete-modal.js';
 import { listToolbar } from '../../partials/list-toolbar.js';
+import {
+  bulkActionsBar,
+  bulkSelectCell,
+  bulkSelectHead,
+  bulkTableScript,
+} from '../../partials/bulk-table.js';
 import { escapeHtml, formatDate, paginationHtml, toastQueryScript } from '../../utils/helpers.js';
 
 
@@ -40,82 +46,34 @@ export function categoriesListContent({ categories, total, page, totalPages, fil
           addButtonText: categories.length === 0 ? 'Create First Category' : 'New Category',
         })}
 
-        <div id="categories-table-container" class="categories__table-content">
-        ${
-          categories.length === 0
-            ? emptyState()
-            : `
-          <!-- Data List (Table) -->
-          <table class="table">
-              <thead class="table__thead">
-                <tr>
-                  <th>Title</th>
-                  <th>Slug</th>
-                  <th>Description</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+        <form data-bulk-form method="post">
+          ${bulkActionsBar({
+            csrfToken: user?.csrfToken || '',
+            deleteAction: '/admin/categories/bulk-delete',
+            entityLabel: 'categories',
+          })}
+
+          <div id="categories-table-container" class="categories__table-content">
+          ${
+            categories.length === 0
+              ? emptyState()
+              : `
+            <table class="table">
+              ${categoriesTableHead()}
               <tbody class="table__tbody">
-                ${categories
-                  .map(
-                    (category) => `
-                  <tr class="table__tr cursor-pointer" data-href="/admin/categories/${category.id}/edit">
-                    <td class="table__td">
-                      <span class="table__label">Title</span>
-                      <div class="table__title">
-                        <a href="/admin/categories/${category.id}/edit">${escapeHtml(category.title)}</a>
-                      </div>
-                    </td>
-
-                    <td class="table__td">
-                      <span class="table__label">Slug</span>
-                      <div class="table__slug">${category.slug}</div>
-                    </td>
-
-                    <td class="table__td">
-                      <span class="table__label">Description</span>
-                      <div class="table__title">${category.description || '-'}</div>
-                    </td>
-
-                    <td class="table__td">
-                      <span class="table__label">Date</span>
-                      ${formatDate(category.createdAt)}
-                    </td>
-
-                    <td class="table__td table__td--actions">
-                      <div class="row-actions">
-                        <a href="/admin/categories/${category.id}/edit" class="btn btn--ghost row-action row-action--edit">
-                          <i data-lucide="pencil"></i>
-                          <span>Edit</span>
-                        </a>
-                        <button
-                          type="button"
-                          class="btn btn--ghost row-action row-action--delete"
-                          data-category-id="${category.id}"
-                          data-category-title="${escapeHtml(category.title)}"
-                          data-post-count="${category.postCount || 0}"
-                          onclick="openDeleteModal(this)"
-                        >
-                          <i data-lucide="trash-2"></i>
-                          <span>Delete</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                `,
-                  )
-                  .join('')}
+                ${categories.map(renderCategoryRow).join('')}
               </tbody>
             </table>
-        `}
-        </div>
+          `}
+          </div>
+        </form>
 
         ${totalPages > 1 ? paginationHtml({ basePath: '/admin/categories', page, totalPages, filters, filterKeys: ['search'] }) : ''}
       </div>
     </div>
 
     ${toastScript}
+    ${bulkTableScript()}
   `;
 
   return content;
@@ -164,55 +122,7 @@ export function categoriesTableFragment({ categories, pagination, counts }) {
     `;
   }
 
-  const rows = categories.map((category) => {
-    const date = new Date(category.createdAt).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-
-    return `
-      <tr class="table__tr cursor-pointer" data-href="/admin/categories/${category.id}/edit">
-        <td class="table__td">
-          <span class="table__label">Title</span>
-          <div class="table__title">
-            <a href="/admin/categories/${category.id}/edit">${category.title}</a>
-          </div>
-        </td>
-        <td class="table__td">
-          <span class="table__label">Slug</span>
-          <div class="table__slug">${category.slug}</div>
-        </td>
-        <td class="table__td">
-          <span class="table__label">Description</span>
-          <div class="table__title">${category.description || '-'}</div>
-        </td>
-        <td class="table__td">
-          <span class="table__label">Date</span>
-          ${date}
-        </td>
-        <td class="table__td table__td--actions">
-          <div class="flex items-center justify-end gap-[1.6rem] lg:gap-[0.64rem]">
-            <a href="/admin/categories/${category.id}/edit" class="btn btn--ghost row-action row-action--edit">
-              <i data-lucide="pencil" class="h-[1.4rem] w-[1.4rem] lg:h-[1.2rem] lg:w-[1.2rem]"></i>
-              <span class="lg:hidden">Edit</span>
-            </a>
-            <button
-              type="button"
-              class="btn btn--ghost row-action row-action--delete"
-              data-category-id="${category.id}"
-              data-category-title="${category.title}"
-              data-post-count="${category.postCount || 0}"
-              onclick="openDeleteModal(this)"
-            >
-              <i data-lucide="trash-2" class="h-[1.4rem] w-[1.4rem] lg:h-[1.2rem] lg:w-[1.2rem]"></i>
-              <span class="lg:hidden">Delete</span>
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join('');
+  const rows = categories.map(renderCategoryRow).join('');
 
   const paginationFragment = pagination && pagination.totalPages > 1
     ? paginationHtml({
@@ -226,20 +136,77 @@ export function categoriesTableFragment({ categories, pagination, counts }) {
 
   return `
     <table class="table">
-      <thead class="table__thead">
-        <tr>
-          <th>Title</th>
-          <th>Slug</th>
-          <th>Description</th>
-          <th>Date</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+      ${categoriesTableHead()}
       <tbody class="table__tbody">
         ${rows}
       </tbody>
     </table>
     ${paginationFragment}
+  `;
+}
+
+/**
+ * One header and one row renderer, shared by the full page render and the
+ * HTMX fragment, so filtering the list cannot change the table. Keeps the
+ * escaped title from the page render and the styled slug from the fragment.
+ */
+function categoriesTableHead() {
+  return `
+    <thead class="table__thead">
+      <tr>
+        ${bulkSelectHead()}
+        <th>Title</th>
+        <th>Slug</th>
+        <th>Description</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+  `;
+}
+
+function renderCategoryRow(category) {
+  return `
+    <tr class="table__tr cursor-pointer" data-href="/admin/categories/${category.id}/edit">
+      ${bulkSelectCell(category.id)}
+      <td class="table__td">
+        <span class="table__label">Title</span>
+        <div class="table__title">
+          <a href="/admin/categories/${category.id}/edit">${escapeHtml(category.title)}</a>
+        </div>
+      </td>
+      <td class="table__td">
+        <span class="table__label">Slug</span>
+        <div class="table__slug">${category.slug}</div>
+      </td>
+      <td class="table__td">
+        <span class="table__label">Description</span>
+        <div class="table__title">${category.description || '-'}</div>
+      </td>
+      <td class="table__td">
+        <span class="table__label">Date</span>
+        ${formatDate(category.createdAt)}
+      </td>
+      <td class="table__td table__td--actions">
+        <div class="flex items-center justify-end gap-[1.6rem] lg:gap-[0.64rem]">
+          <a href="/admin/categories/${category.id}/edit" class="btn btn--ghost row-action row-action--edit">
+            <i data-lucide="pencil" class="h-[1.4rem] w-[1.4rem] lg:h-[1.2rem] lg:w-[1.2rem]"></i>
+            <span class="lg:hidden">Edit</span>
+          </a>
+          <button
+            type="button"
+            class="btn btn--ghost row-action row-action--delete"
+            data-category-id="${category.id}"
+            data-category-title="${escapeHtml(category.title)}"
+            data-post-count="${category.postCount || 0}"
+            onclick="openDeleteModal(this)"
+          >
+            <i data-lucide="trash-2" class="h-[1.4rem] w-[1.4rem] lg:h-[1.2rem] lg:w-[1.2rem]"></i>
+            <span class="lg:hidden">Delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>
   `;
 }
 
