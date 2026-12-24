@@ -70,11 +70,11 @@ export function tagsListContent({ tags, total, page, totalPages, filters, user, 
                     </td>
                     <td class="table__td">
                       <span class="table__label">Slug</span>
-                      <div>${tag.slug}</div>
+                      <div class="table__slug">${tag.slug}</div>
                     </td>
                     <td class="table__td">
                       <span class="table__label">Description</span>
-                      <div>${tag.description || '-'}</div>
+                      <div class="table__description">${tag.description || '-'}</div>
                     </td>
                     <td class="table__td">
                       <span class="table__label">Posts</span>
@@ -186,7 +186,7 @@ export function tagsTableFragment({ tags, pagination }) {
         </td>
         <td class="table__td">
           <span class="table__label">Description</span>
-          <div class="table__title">${tag.description || '-'}</div>
+          <div class="table__description">${tag.description || '-'}</div>
         </td>
         <td class="table__td">
           <span class="table__label">Posts</span>

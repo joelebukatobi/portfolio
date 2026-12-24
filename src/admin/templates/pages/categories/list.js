@@ -70,7 +70,7 @@ export function categoriesListContent({ categories, total, page, totalPages, fil
 
                     <td class="table__td">
                       <span class="table__label">Slug</span>
-                      <div>${category.slug}</div>
+                      <div class="table__slug">${category.slug}</div>
                     </td>
 
                     <td class="table__td">
