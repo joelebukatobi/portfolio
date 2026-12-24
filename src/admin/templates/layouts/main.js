@@ -106,7 +106,7 @@ export function buildDashboardShell({
           ${header({ user, breadcrumbs })}
 
           <!-- Main Content -->
-          ${content}
+          <div id="main-content">${content}</div>
         </main>
       </div>
     </div>

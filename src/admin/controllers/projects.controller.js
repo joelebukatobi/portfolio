@@ -39,7 +39,7 @@ class ProjectsController {
         projectsTableFragment,
       } = await import('../templates/pages/projects/index.js');
 
-      if (request.headers['hx-request'] === 'true') {
+      if (request.headers['hx-request'] === 'true' && request.headers['hx-boost-nav'] !== 'true') {
         return renderFragment(reply, projectsTableFragment({ projects, pagination }));
       }
 
