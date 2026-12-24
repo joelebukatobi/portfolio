@@ -164,6 +164,28 @@
       color: $color-orange;
     }
 
+    // Links the author puts in the post body: orange and underlined so they read
+    // as links. Only direct children of the content are matched, so the comments
+    // section and other widgets nested inside it keep their own link styles.
+    // Hover dims instead of switching color, which works on both themes.
+    & > p a,
+    & > ul a,
+    & > ol a,
+    & > blockquote a,
+    & > h2 a,
+    & > h3 a,
+    & > h4 a {
+      color: $color-orange;
+      text-decoration: underline;
+      text-decoration-thickness: 0.1rem;
+      text-underline-offset: 0.3rem;
+
+      &:hover {
+        opacity: 0.8;
+        text-decoration-thickness: 0.2rem;
+      }
+    }
+
     // Body headings — significantly smaller than site chrome / post title
     & h1 {
       font-size: 2.8rem;
