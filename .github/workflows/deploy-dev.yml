@@ -219,13 +219,46 @@ jobs:
             echo "Restart signal written to tmp/restart.txt"
 
       - name: Health check - verify app is stable
+        id: health
+        continue-on-error: true
         env:
           EXPECTED_ASSET_VERSION: ${{ github.sha }}
         run: |
           BASE_URL="${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}"
           HEALTH_URL="${BASE_URL}/health"
           echo "Checking health at: $HEALTH_URL"
-          bash scripts/verify-remote-health.sh "$HEALTH_URL"
+          bash scripts/verify-remote-health.sh "$HEALTH_URL" 20 15 10 180
+
+      # Passenger sometimes fails to spawn the app after restart.txt and keeps
+      # serving an error page until it is restarted again. Print the app's own
+      # log, ask for one more restart, and look again before failing the deploy.
+      - name: Show app log and restart Passenger again
+        if: steps.health.outcome == 'failure' && steps.ssh_check.outputs.enabled == 'true'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ env.CPANEL_SSH_HOST }}
+          username: ${{ env.CPANEL_SSH_USER }}
+          key: ${{ env.CPANEL_SSH_KEY }}
+          port: 22
+          script: |
+            cd "${{ steps.paths.outputs.deploy_dir }}"
+            if [ -f stderr.log ]; then
+              echo "Last 40 lines of stderr.log:"
+              tail -n 40 stderr.log
+            else
+              echo "No stderr.log in the app directory"
+            fi
+            mkdir -p tmp
+            date > tmp/restart.txt
+            echo "Passenger restart requested"
+
+      - name: Health check - retry after restart
+        if: steps.health.outcome == 'failure'
+        env:
+          EXPECTED_ASSET_VERSION: ${{ github.sha }}
+        run: |
+          BASE_URL="${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}"
+          bash scripts/verify-remote-health.sh "${BASE_URL}/health"
 
       - name: Verify deployed artifacts
         run: |
