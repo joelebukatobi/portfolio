@@ -91,9 +91,13 @@ export function sanitizeHtml(html) {
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
     .replace(/<(iframe|object|embed|link|meta|base)[^>]*>[\s\S]*?<\/\1>/gi, '')
     .replace(/<(iframe|object|embed|link|meta|base)[^>]*\/?>/gi, '')
-    .replace(/\s*on\w+\s*=\s*"[^"]*"/gi, '')
-    .replace(/\s*on\w+\s*=\s*'[^']*'/gi, '')
-    .replace(/\s*on\w+\s*=\s*[^\s>]+/gi, '')
+    // Event-handler attributes only exist inside a tag. Stripping them from the
+    // whole string also ate ordinary text and code, e.g. the "onse=$(curl" in
+    // "response=$(curl ...)", so each tag is cleaned on its own.
+    .replace(/<[^>]*>/g, (tag) => tag
+      .replace(/[\s/]*on\w+\s*=\s*"[^"]*"/gi, '')
+      .replace(/[\s/]*on\w+\s*=\s*'[^']*'/gi, '')
+      .replace(/[\s/]*on\w+\s*=\s*[^\s>]+/gi, ''))
     .replace(/(href|src|xlink:href)\s*=\s*("|'|)\s*javascript:[^"'>\s]*/gi, '$1=$2#');
 }
 

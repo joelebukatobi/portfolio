@@ -19,4 +19,16 @@ describe('sanitizeHtml', () => {
   it('strips iframes', () => {
     expect(sanitizeHtml('<iframe src="https://evil.test"></iframe><p>ok</p>')).toBe('<p>ok</p>');
   });
+
+  it('strips event handlers in every attribute form', () => {
+    expect(sanitizeHtml('<img src=x onerror="alert(1)">')).toBe('<img src=x>');
+    expect(sanitizeHtml("<p onmouseover='alert(1)'>x</p>")).toBe('<p>x</p>');
+    expect(sanitizeHtml('<img src=x onerror=alert(1)>')).toBe('<img src=x>');
+    expect(sanitizeHtml('<img/onerror=alert(1)>')).not.toMatch(/onerror/);
+  });
+
+  it('leaves text and code alone, even when it contains "on...=" outside a tag', () => {
+    const snippet = '<p><code>response=$(curl -sS "$URL")<br>CONFIG=prod<br>environment=staging</code></p>';
+    expect(sanitizeHtml(snippet)).toBe(snippet);
+  });
 });
