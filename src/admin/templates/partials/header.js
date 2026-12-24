@@ -16,12 +16,11 @@ import { getInitials, escapeHtml } from '../utils/helpers.js';
  * @param {string} options.user.avatarUrl - User's avatar URL
  * @returns {string} Header HTML
  */
-export function header({ user, breadcrumbs = [], siteUrl = '/' }) {
+export function header({ user, breadcrumbs = [] }) {
   const displayName = user
     ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email.split('@')[0]
     : 'User';
   const avatarUrl = user?.avatarUrl;
-  const websiteHref = escapeHtml(siteUrl || '/');
 
   // Generate breadcrumb HTML with chevrons
   const breadcrumbHtml =
@@ -85,7 +84,7 @@ export function header({ user, breadcrumbs = [], siteUrl = '/' }) {
               Settings
             </a>
             ` : ''}
-            <a class="dropdown__item" href="${websiteHref}" target="_blank" rel="noopener noreferrer">
+            <a class="dropdown__item" href="/" target="_blank" rel="noopener noreferrer">
               <i data-lucide="globe"></i>
               View Website
             </a>

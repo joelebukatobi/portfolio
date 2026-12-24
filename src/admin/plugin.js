@@ -14,7 +14,6 @@ export default async function adminPlugin(fastify) {
     const siteMap = reply.request.siteSettingsMap ?? {};
     const siteName = String(siteMap.siteName || 'BlogCMS');
     const siteIcon = String(siteMap.siteIcon || '');
-    const siteUrl = String(siteMap.siteUrl || '/').trim() || '/';
     const favicon = siteIcon || '/favicon.svg';
     const resolved = resolvePageMeta(siteMap, {
       title: pageMeta.title,
@@ -32,7 +31,6 @@ export default async function adminPlugin(fastify) {
       modals: pageMeta.modals ?? '',
       siteName,
       siteIcon,
-      siteUrl,
       favicon,
       ogMeta: renderOgMetaTags(resolved),
     });
