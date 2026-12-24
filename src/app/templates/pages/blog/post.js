@@ -159,9 +159,13 @@ ${navbar({ activePage: null })}
       return code && p.children.length === 1;
     }
 
+    // textContent drops <br> and keeps &nbsp;, which turns a multi-line snippet
+    // into one run-together line of non-breaking spaces. Rebuild the real text.
     function getCodeText(block) {
-      const code = block.querySelector('code');
-      return (code ? code.textContent : block.textContent).trim();
+      const source = block.querySelector('code') || block;
+      const clone = source.cloneNode(true);
+      clone.querySelectorAll('br').forEach((br) => br.replaceWith('\\n'));
+      return clone.textContent.replace(/\\u00a0/g, ' ').trim();
     }
 
     async function copyText(text) {
