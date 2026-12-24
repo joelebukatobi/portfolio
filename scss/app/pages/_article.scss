@@ -152,18 +152,16 @@
         width: 100%;
       }
 
-      // Inline code inside a sentence: the text's own color, just heavier.
-      // Code blocks (<pre>, or a paragraph that is a single <code>) set
-      // font-weight: inherit further down, with higher specificity.
+      // Inline code inside a sentence is orange. Code blocks (<pre>, or a
+      // paragraph that is a single <code>) set color: inherit further down,
+      // with higher specificity, so they keep their own text color.
       & code {
-        color: inherit;
-        font-weight: 700;
+        color: $color-orange;
       }
     }
 
     & li code {
-      color: inherit;
-      font-weight: 700;
+      color: $color-orange;
     }
 
     // Body headings — significantly smaller than site chrome / post title
