@@ -152,20 +152,18 @@
         width: 100%;
       }
 
-      & strong {
-        color: $color-orange;
-      }
-
-      // Inline code inside a sentence. Code blocks (<pre>, or a paragraph that
-      // is a single <code>) set color: inherit further down, with higher
-      // specificity, so they keep their own text color.
+      // Inline code inside a sentence: the text's own color, just heavier.
+      // Code blocks (<pre>, or a paragraph that is a single <code>) set
+      // font-weight: inherit further down, with higher specificity.
       & code {
-        color: $color-orange;
+        color: inherit;
+        font-weight: 700;
       }
     }
 
     & li code {
-      color: $color-orange;
+      color: inherit;
+      font-weight: 700;
     }
 
     // Body headings — significantly smaller than site chrome / post title
@@ -215,8 +213,13 @@
       margin-bottom: 0;
     }
 
+    // padding-right keeps text clear of the copy button, and long lines wrap
+    // instead of scrolling underneath it.
     & pre {
       @include blogpost-code-block;
+      padding-right: 5.6rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
 
       & code {
         font-family: inherit;
@@ -230,6 +233,8 @@
     // CKEditor outputs standalone code lines as <p><code>...</code></p>
     & p:has(> code:only-child) {
       @include blogpost-code-block;
+      padding-right: 5.6rem;
+      overflow-wrap: anywhere;
       text-transform: none;
 
       & code {
