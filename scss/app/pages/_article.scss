@@ -155,6 +155,17 @@
       & strong {
         color: $color-orange;
       }
+
+      // Inline code inside a sentence. Code blocks (<pre>, or a paragraph that
+      // is a single <code>) set color: inherit further down, with higher
+      // specificity, so they keep their own text color.
+      & code {
+        color: $color-orange;
+      }
+    }
+
+    & li code {
+      color: $color-orange;
     }
 
     // Body headings — significantly smaller than site chrome / post title
