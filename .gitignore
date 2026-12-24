@@ -73,6 +73,10 @@ session*.json
 cookies.txt
 *.local
 .history/
+AGENTS.md
+CLAUDE.md
+HANDOFF.md
+COMMITS.md
 
 # Local backups (large tarballs / old checkouts)
 .backup/
