@@ -50,7 +50,7 @@ export function projectsListContent({ projects, total, page, totalPages, filters
                 ${projects
                   .map(
                     (project) => `
-                  <tr class="table__tr">
+                  <tr class="table__tr cursor-pointer" data-href="/admin/projects/${project.id}/edit">
                     <td class="table__td">
                       <span class="table__label">Name</span>
                       <div class="table__title">
@@ -152,7 +152,7 @@ export function projectsTableFragment({ projects, pagination }) {
     });
 
     return `
-      <tr class="table__tr">
+      <tr class="table__tr cursor-pointer" data-href="/admin/projects/${project.id}/edit">
         <td class="table__td">
           <span class="table__label">Name</span>
           <div class="table__title">

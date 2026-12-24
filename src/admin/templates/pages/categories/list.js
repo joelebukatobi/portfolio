@@ -60,7 +60,7 @@ export function categoriesListContent({ categories, total, page, totalPages, fil
                 ${categories
                   .map(
                     (category) => `
-                  <tr class="table__tr">
+                  <tr class="table__tr cursor-pointer" data-href="/admin/categories/${category.id}/edit">
                     <td class="table__td">
                       <span class="table__label">Title</span>
                       <div class="table__title">
@@ -172,7 +172,7 @@ export function categoriesTableFragment({ categories, pagination, counts }) {
     });
 
     return `
-      <tr class="table__tr">
+      <tr class="table__tr cursor-pointer" data-href="/admin/categories/${category.id}/edit">
         <td class="table__td">
           <span class="table__label">Title</span>
           <div class="table__title">
