@@ -218,7 +218,30 @@ jobs:
             date -u +"%Y-%m-%dT%H:%M:%SZ deploy ${{ github.sha }}" > tmp/restart.txt
             echo "Restart signal written to tmp/restart.txt"
 
+      # The host shows a browser-verification page to some requests from GitHub's
+      # servers, which fails an HTTP check run on the runner even when the app is up.
+      # So, when SSH is available, the checks run on the server itself instead.
+      - name: Verify the deploy from the server
+        id: server_verify
+        if: steps.ssh_check.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ env.CPANEL_SSH_HOST }}
+          username: ${{ env.CPANEL_SSH_USER }}
+          key: ${{ env.CPANEL_SSH_KEY }}
+          port: 22
+          command_timeout: 25m
+          script: |
+            set -e
+            if [ -f ~/.bashrc ]; then
+              source ~/.bashrc
+            fi
+            cd "${{ steps.paths.outputs.deploy_dir }}"
+            bash scripts/verify-from-server.sh "${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}" "${{ github.sha }}" "" 180
+
       - name: Health check - verify app is stable
+        if: steps.ssh_check.outputs.enabled != 'true'
         id: health
         continue-on-error: true
         env:
@@ -233,7 +256,7 @@ jobs:
       # serving an error page until it is restarted again. Print the app's own
       # log, ask for one more restart, and look again before failing the deploy.
       - name: Show app log and restart Passenger again
-        if: steps.health.outcome == 'failure' && steps.ssh_check.outputs.enabled == 'true'
+        if: (steps.health.outcome == 'failure' || steps.server_verify.outcome == 'failure') && steps.ssh_check.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ env.CPANEL_SSH_HOST }}
@@ -252,6 +275,23 @@ jobs:
             date > tmp/restart.txt
             echo "Passenger restart requested"
 
+      - name: Verify the deploy from the server, second try
+        if: steps.server_verify.outcome == 'failure'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ env.CPANEL_SSH_HOST }}
+          username: ${{ env.CPANEL_SSH_USER }}
+          key: ${{ env.CPANEL_SSH_KEY }}
+          port: 22
+          command_timeout: 25m
+          script: |
+            set -e
+            if [ -f ~/.bashrc ]; then
+              source ~/.bashrc
+            fi
+            cd "${{ steps.paths.outputs.deploy_dir }}"
+            bash scripts/verify-from-server.sh "${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}" "${{ github.sha }}" "" 300
+
       - name: Health check - retry after restart
         if: steps.health.outcome == 'failure'
         env:
@@ -261,11 +301,13 @@ jobs:
           bash scripts/verify-remote-health.sh "${BASE_URL}/health"
 
       - name: Verify deployed artifacts
+        if: steps.ssh_check.outputs.enabled != 'true'
         run: |
           BASE_URL="${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}"
           bash scripts/verify-remote-artifacts.sh "$BASE_URL" "${{ github.sha }}" 0
 
       - name: Smoke check - key routes and assets
+        if: steps.ssh_check.outputs.enabled != 'true'
         run: |
           BASE_URL="${{ secrets.DEV_URL || 'https://dev.joelebukatobi.dev' }}"
           bash scripts/verify-remote-smoke.sh "$BASE_URL" "${{ github.sha }}"
